@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ultimate Strategy Arcade | Themed Edition</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Inter:wght@400;600&display=swap');
+
+    :root {
+      /* Default Arcade Theme */
+      --bg: #0f111a;
+      --surface: #1e2130;
+      --primary: #00e5ff;
+      --accent: #ff3366;
+      --text: #e2e8f0;
+      --success: #00ff88;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: background-color 0.6s ease, color 0.6s ease;
+      min-height: 100vh;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 3rem;
+      color: var(--primary);
+      text-transform: uppercase;
+      margin: 0;
+      letter-spacing: 2px;
+      text-shadow: 0 0 20px var(--primary);
+      transition: color 0.6s ease, text-shadow 0.6s ease;
+    }
+
+    /* Menu Grid */
+    #menu-view {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 25px;
+      max-width: 1200px;
+      width: 100%;
+    }
+
+    .game-card {
+      background: rgba(30, 33, 48, 0.7);
+      backdrop-filter: blur(10px);
+      padding: 30px;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .game-card:hover {
+      transform: translateY(-7px);
+      filter: brightness(1.2);
+    }
+
+    /* Game Interface Container */
+    #game-view {
+      display: none;
+      width: 100%;
+      max-width: 900px;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 40px;
+      border-radius: 24px;
+      border: 2px solid var(--primary);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .nav-back {
+      color: #fff;
+      cursor: pointer;
+      font-weight: 600;
+      display: inline-block;
+      margin-bottom: 20px;
+      transition: 0.3s;
+      opacity: 0.7;
+    }
+
+    .nav-back:hover {
+      opacity: 1;
+      transform: translateX(-5px);
+    }
+
+    .mech-tag {
+      display: inline-block;
+      color: #000;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 15px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Play Areas */
+    .play-area {
+      min-height: 250px;
+      padding: 30px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+      margin: 30px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* UI Elements */
+    .street {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      height: 70px;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    .block {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .block:hover {
+      background: var(--primary);
+      color: #000;
+      box-shadow: 0 0 20px var(--primary);
+    }
+
+    .blotto-row {
+      display: flex;
+      gap: 20px;
+      width: 100%;
+      margin-bottom: 30px;
+    }
+
+    .blotto-col {
+      flex: 1;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .blotto-col label {
+      display: block;
+      margin-bottom: 10px;
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    .bandit-container {
+      display: flex;
+      gap: 30px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .bandit-block {
+      width: 120px;
+      height: 120px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 2px solid var(--primary);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      font-family: 'Orbitron';
+      cursor: pointer;
+      transition: 0.3s;
+      color: var(--primary);
+    }
+
+    .bandit-block:hover {
+      background: var(--primary);
+      color: #000;
+      box-shadow: 0 0 30px var(--primary);
+    }
+
+    .btn {
+      padding: 15px 30px;
+      font-family: 'Orbitron';
+      font-weight: bold;
+      background: var(--primary);
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: all 0.2s;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 10px 25px var(--primary);
+    }
+
+    .btn-alt {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-alt:hover {
+      box-shadow: 0 10px 25px var(--accent);
+    }
+
+    .game-input {
+      padding: 15px;
+      font-size: 1.3rem;
+      width: 70%;
+      margin-bottom: 25px;
+      border-radius: 8px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      background: rgba(0, 0, 0, 0.4);
+      color: #fff;
+      text-align: center;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    .game-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 20px var(--primary) inset;
+    }
+
+    #result-box {
+      margin-top: 30px;
+      padding: 25px;
+      border-left: 6px solid var(--primary);
+      background: rgba(0, 0, 0, 0.4);
+      font-size: 1.1rem;
+      display: none;
+      border-radius: 0 12px 12px 0;
+      animation: slideIn 0.4s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1 id="main-title">Strategy Analytics Lab</h1>
+    <p style="color: #cbd5e1; font-size: 1.1rem; margin-top: 10px;">10 distinct mechanical models for corporate strategy</p>
+  </header>
+
+  <div id="menu-view">
+  </div>
+
+  <div id="game-view">
+    <div class="nav-back" onclick="closeGame()">← Return to Lab Menu</div>
+    <div id="g-tag" class="mech-tag">Mechanism</div>
+    <h2 id="g-title" style="font-family: 'Orbitron'; color: var(--primary); font-size: 2.5rem; margin: 10px 0; text-shadow: 0 0 15px var(--primary);">Title</h2>
+    <p id="g-desc" style="color: #fff; opacity: 0.9; line-height: 1.6; margin-bottom: 30px; font-size: 1.1rem;">Desc</p>
+
+    <div id="play-area" class="play-area">
+    </div>
+
+    <div id="result-box"></div>
+  </div>
+
+  <script>
+    // --- VIBRANT THEMES DATABASE ---
+    const themes = {
+      arcade: {
+        bg: '#0f111a',
+        primary: '#00e5ff',
+        accent: '#ff3366'
+      }, // Neon Cyan
+      coffee: {
+        bg: '#2c1a12',
+        primary: '#ff9f1c',
+        accent: '#e71d36'
+      }, // Warm Orange/Red
+      media: {
+        bg: '#0a0a0a',
+        primary: '#e50914',
+        accent: '#ffffff'
+      }, // Netflix Red
+      tech: {
+        bg: '#001524',
+        primary: '#00ff88',
+        accent: '#00f0ff'
+      }, // Electric Green
+      auction: {
+        bg: '#1a1a2e',
+        primary: '#ffd700',
+        accent: '#c70039'
+      }, // Gold
+      factory: {
+        bg: '#263238',
+        primary: '#ffc107',
+        accent: '#ff5722'
+      }, // Safety Yellow
+      corp: {
+        bg: '#111827',
+        primary: '#3b82f6',
+        accent: '#ef4444'
+      }, // Trust Blue
+      nature: {
+        bg: '#1b4332',
+        primary: '#74c69d',
+        accent: '#d8f3dc'
+      }, // Mint Green
+      digital: {
+        bg: '#240046',
+        primary: '#ff00aa',
+        accent: '#00f5d4'
+      }, // Vaporwave Pink
+      wallst: {
+        bg: '#212529',
+        primary: '#20c997',
+        accent: '#ffc107'
+      }, // Money Teal
+      retail: {
+        bg: '#003b64',
+        primary: '#fff200',
+        accent: '#e6e6e6'
+      } // Bold Yellow
+    };
+    // --- GAMES DATABASE ---
+    const games = [{
+        id: 'hotelling',
+        theme: themes.coffee,
+        title: "1. The Urban Brew Placement",
+        mech: "Hotelling's Spatial Model",
+        desc: "Opening a coffee shop on a 10-block street. Customers walk to the closest shop. Place your store strategically against an AI competitor.",
+        render: () => {
+          let html = `<div class="street">`;
+          for (let i = 0; i < 10; i++) html += `<div class="block" onclick="playG1(${i})">${i+1}</div>`;
+          html += `</div>`;
+          return html;
+        }
+      },
+      {
+        id: 'blotto',
+        theme: themes.media,
+        title: "2. The Streaming Algorithm",
+        mech: "Colonel Blotto Game",
+        desc: "Allocate a $100M content budget across Action, Comedy, and Drama. You must outspend the rival platform in at least 2 of 3 genres to win.",
+        render: () => `
+                    <div class="blotto-row">
+                        <div class="blotto-col"><label>Action ($M)</label><input type="number" id="b-act" value="33" class="game-input" style="width:100%"></div>
+                        <div class="blotto-col"><label>Comedy ($M)</label><input type="number" id="b-com" value="33" class="game-input" style="width:100%"></div>
+                        <div class="blotto-col"><label>Drama ($M)</label><input type="number" id="b-dra" value="34" class="game-input" style="width:100%"></div>
+                    </div><button class="btn" onclick="playG2()">Lock In Allocation</button>`
+      },
+      {
+        id: 'centipede',
+        theme: themes.tech,
+        title: "3. Silicon R&D Race",
+        mech: "Centipede Game",
+        desc: "Race to develop GPU architecture. Every round value doubles. 'Push R&D' to pass turn, or 'Cash Out' to steal the current value before the AI does.",
+        state: {
+          pot: 10
+        },
+        render: () => `
+                    <h3 style="color:var(--primary); font-size: 3rem; margin:0 0 30px 0; font-family:'Orbitron'">CURRENT VALUE: $<span id="c-pot">10</span>M</h3>
+                    <div style="display:flex; gap: 20px; justify-content:center; width:100%;">
+                        <button class="btn" onclick="playG3('push')" style="flex:1;">Push R&D (Double & Pass)</button>
+                        <button class="btn btn-alt" onclick="playG3('take')" style="flex:1;">Cash Out</button>
+                    </div>`
+      },
+      {
+        id: 'vickrey',
+        theme: themes.auction,
+        title: "4. The Ad Space Auction",
+        mech: "Vickrey Second-Price Auction",
+        desc: "A prime billboard is worth exactly $50,000 to you. Submit a sealed bid. Winner pays the SECOND highest bid price.",
+        render: () => `
+                    <input type="number" id="v-bid" placeholder="Enter sealed bid ($)" class="game-input">
+                    <button class="btn" onclick="playG4()">Submit Sealed Bid</button>`
+      },
+      {
+        id: 'weakestlink',
+        theme: themes.factory,
+        title: "5. Supply Chain Bottleneck",
+        mech: "Weakest Link Game",
+        desc: "Choose a quality standard (Level 1-5) with an AI supplier. Final product quality is determined by the LOWEST level chosen by either party.",
+        render: () => `
+                    <select id="wl-level" class="game-input">
+                        <option value="1">Level 1 (Basic Material)</option>
+                        <option value="2">Level 2 (Improved)</option>
+                        <option value="3">Level 3 (Standard)</option>
+                        <option value="4">Level 4 (Premium)</option>
+                        <option value="5">Level 5 (Aerospace Grade)</option>
+                    </select>
+                    <button class="btn" onclick="playG5()">Commit Standard</button>`
+      },
+      {
+        id: 'entry',
+        theme: themes.corp,
+        title: "6. Market Entry Deterrence",
+        mech: "Sequential Decision Tree",
+        desc: "A Monopolist AI owns the market ($10M profit). Decide to ENTER or STAY OUT. If you enter, AI chooses to ACCOMMODATE or fight a PRICE WAR.",
+        render: () => `
+                    <div style="display:flex; gap:20px; justify-content:center; width:100%;">
+                        <button class="btn" style="flex:1;" onclick="playG6('enter')">ENTER MARKET</button>
+                        <button class="btn btn-alt" style="flex:1;" onclick="playG6('stay')">STAY OUT</button>
+                    </div>`
+      },
+      {
+        id: 'commons',
+        theme: themes.nature,
+        title: "7. Tragedy of the Commons",
+        mech: "Resource Depletion",
+        desc: "A pool of 1,000 leads exists. You and 3 AI competitors extract them. If total extraction exceeds 1,000, the market crashes and everyone gets 0.",
+        render: () => `
+                    <input type="number" id="tc-extract" placeholder="Leads to extract (0-1000)" class="game-input">
+                    <button class="btn" onclick="playG7()">Harvest Leads</button>`
+      },
+      {
+        id: 'bandit',
+        theme: themes.digital,
+        title: "8. Marketing A/B/C Test",
+        mech: "Multi-Armed Bandit",
+        desc: "Three ad campaigns have hidden conversion rates (e.g., 20%, 50%, 80%). You have 5 clicks to explore and exploit the best performing ad.",
+        state: {
+          clicks: 5,
+          hits: 0,
+          probs: []
+        },
+        render: () => {
+          games[7].state = {
+            clicks: 5,
+            hits: 0,
+            probs: [0.2, 0.5, 0.8].sort(() => Math.random() - 0.5)
+          };
+          return `
+                        <h3 style="margin-bottom:30px; font-family:'Orbitron'; font-size:1.5rem;">CLICKS LEFT: <span id="mb-clicks" style="color:var(--primary)">5</span> | HITS: <span id="mb-hits" style="color:var(--accent)">0</span></h3>
+                        <div class="bandit-container">
+                            <div class="bandit-block" onclick="playG8(0)">A</div>
+                            <div class="bandit-block" onclick="playG8(1)">B</div>
+                            <div class="bandit-block" onclick="playG8(2)">C</div>
+                        </div>`;
+        }
+      },
+      {
+        id: 'ultimatum',
+        theme: themes.wallst,
+        title: "9. Hostile Takeover Offer",
+        mech: "Ultimatum Drag Mechanism",
+        desc: "Offer a percentage of a $50M buyout to a target board. If they feel insulted by a low offer, they reject it completely and nobody gets anything.",
+        render: () => `
+                    <input type="range" id="u-slider" min="0" max="100" value="50" style="width:80%; margin-bottom:30px; accent-color:var(--primary);" oninput="document.getElementById('u-val').innerText=this.value+'%'">
+                    <h2 id="u-val" style="margin-bottom:30px; color:var(--primary); font-family:'Orbitron'; font-size:3rem;">50%</h2>
+                    <button class="btn" onclick="playG9()">Submit Final Offer</button>`
+      },
+      {
+        id: 'pricematch',
+        theme: themes.retail,
+        title: "10. Price Match Guarantee",
+        mech: "Modified Bertrand",
+        desc: "Set your price ($1-$10). Optionally enable 'Price Match'. If enabled, you win customers even if the AI is cheaper, but you must sell at their lower price.",
+        render: () => `
+                    <input type="number" id="pm-price" min="1" max="10" value="5" class="game-input" placeholder="Set Price ($1-10)">
+                    <label style="display:flex; align-items:center; justify-content:center; gap:15px; margin-bottom:30px; font-size:1.3rem; color:#fff;">
+                        <input type="checkbox" id="pm-check" style="width:25px; height:25px; accent-color:var(--primary);"> Enable Price Match Guarantee
+                    </label>
+                    <button class="btn" onclick="playG10()">Set Pricing Policy</button>`
+      }
+    ];
+    // --- CORE FUNCTIONS ---
+    const menu = document.getElementById('menu-view');
+    games.forEach((g, i) => {
+      menu.innerHTML += `
+                <div class="game-card" onclick="openGame(${i})" style="border: 2px solid ${g.theme.primary}50; box-shadow: 0 10px 30px ${g.theme.primary}20;">
+                    <div class="mech-tag" style="background:${g.theme.primary}">${g.mech}</div>
+                    <h3 style="font-family:'Orbitron'; color:${g.theme.primary}; font-size:1.5rem; margin:0 0 10px 0;">${g.title}</h3>
+                    <p style="color:#cbd5e1; font-size:0.95rem; line-height:1.5;">${g.desc}</p>
+                </div>`;
+    });
+
+    function applyTheme(t) {
+      const root = document.documentElement.style;
+      root.setProperty('--bg', t.bg);
+      root.setProperty('--primary', t.primary);
+      root.setProperty('--accent', t.accent);
+    }
+
+    function openGame(idx) {
+      applyTheme(games[idx].theme);
+      document.getElementById('menu-view').style.display = 'none';
+      document.getElementById('game-view').style.display = 'block';
+      document.getElementById('main-title').style.display = 'none';
+      document.querySelector('header p').style.display = 'none';
+      document.getElementById('g-title').innerText = games[idx].title;
+      document.getElementById('g-tag').innerText = games[idx].mech;
+      document.getElementById('g-tag').style.background = games[idx].theme.primary;
+      document.getElementById('g-desc').innerText = games[idx].desc;
+      document.getElementById('play-area').innerHTML = games[idx].render();
+      document.getElementById('result-box').style.display = 'none';
+      window.scrollTo(0, 0);
+    }
+
+    function closeGame() {
+      applyTheme(themes.arcade);
+      document.getElementById('game-view').style.display = 'none';
+      document.getElementById('menu-view').style.display = 'grid';
+      document.getElementById('main-title').style.display = 'block';
+      document.querySelector('header p').style.display = 'block';
+    }
+
+    function showResult(msg, isBad = false) {
+      let rb = document.getElementById('result-box');
+      rb.innerHTML = msg;
+      rb.style.display = 'block';
+      rb.style.borderLeftColor = isBad ? 'var(--accent)' : 'var(--primary)';
+    }
+    // --- GAME LOGIC ---
+    function playG1(pPos) {
+      let aPos = Math.floor(Math.random() * 10);
+      let pS = 0,
+        aS = 0;
+      for (let i = 0; i < 10; i++) {
+        let dP = Math.abs(i - pPos),
+          dA = Math.abs(i - aPos);
+        if (dP < dA) pS++;
+        else if (dA < dP) aS++;
+        else {
+          pS += 0.5;
+          aS += 0.5;
+        }
+      }
+      showResult(`You placed at Block ${pPos+1}. AI placed at Block ${aPos+1}.<br><br><b>Result:</b> You captured ${pS} blocks. AI captured ${aS} blocks.`);
+    }
+
+    function playG2() {
+      let a = parseInt(document.getElementById('b-act').value);
+      let c = parseInt(document.getElementById('b-com').value);
+      let d = parseInt(document.getElementById('b-dra').value);
+      if (isNaN(a) || isNaN(c) || isNaN(d) || (a + c + d !== 100)) return alert("Budget must equal exactly 100!");
+      let aiA = 33 + (Math.floor(Math.random() * 10) - 5),
+        aiC = 33 + (Math.floor(Math.random() * 10) - 5),
+        aiD = 100 - aiA - aiC;
+      let pW = 0;
+      if (a > aiA) pW++;
+      if (c > aiC) pW++;
+      if (d > aiD) pW++;
+      showResult(`AI Spending -> Action: $${aiA}M | Comedy: $${aiC}M | Drama: $${aiD}M<br><br>You won ${pW} out of 3 genres. ${pW>=2?"<b>YOU WIN THE MARKET!</b>":"<b>AI WINS.</b>"}`, pW < 2);
+    }
+
+    function playG3(act) {
+      let st = games[2].state;
+      if (act === 'take') {
+        showResult(`Cashed out! Secured $${st.pot}M.`);
+        st.pot = 10;
+        return;
+      }
+      st.pot *= 2;
+      if (Math.random() > 0.6 || st.pot > 100) {
+        showResult(`AI got nervous and <b>CASHED OUT</b> at $${st.pot}M. You get nothing.`, true);
+        st.pot = 10;
+      } else {
+        st.pot *= 2;
+        document.getElementById('c-pot').innerText = st.pot;
+        showResult(`AI also pushed! Value surges to $${st.pot}M. Your turn.`);
+      }
+    }
+
+    function playG4() {
+      let b = parseInt(document.getElementById('v-bid').value);
+      if (isNaN(b)) return alert("Please enter a valid bid.");
+      let aiH = 48000 + (Math.floor(Math.random() * 15000));
+      if (b > aiH) showResult(`<b>You won!</b> Your bid: $${b}. Second highest: $${aiH}.<br>You pay the second price ($${aiH}) for the $50k asset. Profit: $${50000-aiH}.`);
+      else showResult(`<b>You lost.</b> Highest AI bid was $${aiH}.`, true);
+    }
+
+    function playG5() {
+      let p = parseInt(document.getElementById('wl-level').value),
+        ai = Math.floor(Math.random() * 3) + 2,
+        final = Math.min(p, ai);
+      showResult(`You chose Level ${p}. AI chose Level ${ai}.<br>Final product limited to weakest link: <b>Level ${final}</b>. Profit: $${(final*10)-(p*3)}M.`, p > ai);
+    }
+
+    function playG6(act) {
+      if (act === 'stay') return showResult(`You stayed out. Zero risk, zero profit. Monopolist AI keeps making $10M.`);
+      if (Math.random() > 0.5) showResult(`AI chose to <b>FIGHT</b>! Price war erupts. Both lose $2M.`, true);
+      else showResult(`AI chose to <b>ACCOMMODATE</b>. Market expands, both make $4M.`);
+    }
+
+    function playG7() {
+      let p = parseInt(document.getElementById('tc-extract').value);
+      if (isNaN(p)) return;
+      let ai = Math.floor(Math.random() * 600) + 300,
+        tot = p + ai;
+      if (tot > 1000) showResult(`Total extracted: ${tot}. <b style="color:var(--accent)">MARKET CRASH.</b> Resource depleted. Everyone gets 0.`, true);
+      else showResult(`Total extracted: ${tot}. Sustainable harvest. You secured ${p} leads.`);
+    }
+
+    function playG8(c) {
+      let st = games[7].state;
+      if (st.clicks <= 0) return;
+      st.clicks--;
+      if (Math.random() < st.probs[c]) st.hits++;
+      document.getElementById('mb-clicks').innerText = st.clicks;
+      document.getElementById('mb-hits').innerText = st.hits;
+      if (st.clicks === 0) showResult(`Test over! ${st.hits} conversions. Best option had ${Math.max(...st.probs)*100}% win rate.`);
+    }
+
+    function playG9() {
+      let o = parseInt(document.getElementById('u-slider').value),
+        ego = Math.floor(Math.random() * 30) + 20;
+      if (o >= ego) showResult(`Offer accepted! You secured ${100-o}% of the $50M buyout.`);
+      else showResult(`Offer of ${o}% <b style="color:var(--accent)">REJECTED</b>. AI demanded at least ${ego}%. Poison pill triggered.`, true);
+    }
+
+    function playG10() {
+      let p = parseInt(document.getElementById('pm-price').value),
+        g = document.getElementById('pm-check').checked,
+        ai = Math.floor(Math.random() * 5) + 3;
+      if (isNaN(p)) return;
+      if (p < ai) showResult(`You priced at $${p}. AI at $${ai}. You undercut them and took the market!`);
+      else if (p > ai) {
+        if (g) showResult(`You priced at $${p}, AI at $${ai}. Price Match saved you! You sold at $${ai}.`);
+        else showResult(`You priced at $${p}, AI at $${ai}. You were too expensive. Zero sales.`, true);
+      } else showResult(`Both priced at $${p}. Market split.`);
+    }
+  </script>
+</body>
+
+</html>
